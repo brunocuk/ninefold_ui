@@ -77,7 +77,8 @@ export default function QuotePreviewClient() {
           title: data.title,
           clientName: data.client_name,
           reference: data.reference,
-          date: new Date(data.created_at).toLocaleDateString('hr-HR'),
+          date: new Date(data.created_at).toLocaleDateString(data.quote_data?.language === 'en' ? 'en-GB' : 'hr-HR'),
+          language: data.quote_data?.language || 'hr',
           duration: data.duration,
           projectOverview: data.project_overview,
           objectives: data.quote_data?.objectives || [],
@@ -124,7 +125,7 @@ export default function QuotePreviewClient() {
       a.href = url;
       const contentDisposition = response.headers.get('Content-Disposition');
       const filenameMatch = contentDisposition?.match(/filename="(.+)"/);
-      a.download = filenameMatch ? filenameMatch[1] : `Ponuda_${quoteData.reference || 'NF'}.pdf`;
+      a.download = filenameMatch ? filenameMatch[1] : `${quoteData.language === 'en' ? 'Quote' : 'Ponuda'}_${quoteData.reference || 'NF'}.pdf`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -206,14 +207,108 @@ export default function QuotePreviewClient() {
         textAlign: 'center'
       }}>
         <h1 style={{fontSize: '3rem', marginBottom: '16px', fontWeight: '500', letterSpacing: '-0.02em'}}>404</h1>
-        <p style={{color: '#8E8E8E'}}>Ponuda nije pronađena</p>
+        <p style={{color: '#8E8E8E'}}>Ponuda nije pronađena · Quote not found</p>
       </div>
     );
   }
 
   const isMonthly = quoteData.quoteType === 'monthly';
   const isTiered = isMonthly && !!quoteData.tierConfig;
+  const isEn = quoteData.language === 'en';
   const serviceInfo = getServiceType(quoteData.serviceType);
+
+  // UI labels (hr default, en for international quotes via quote_data.language)
+  const T = isEn ? {
+    generatingPdf: 'Generating PDF...',
+    downloadPdf: 'Download PDF',
+    acceptMonthly: 'Accept quote & pay first month',
+    acceptProject: 'Accept quote & pay deposit',
+    acceptShort: 'Accept & pay',
+    monthlyBadge: 'Monthly',
+    monthlyTitle: 'Monthly Quote',
+    projectTitle: 'Project Quote',
+    preparedFor: 'Prepared for',
+    reference: 'Reference',
+    date: 'Date',
+    type: 'Type',
+    duration: 'Duration',
+    monthlyService: 'Monthly service',
+    overviewMonthly: 'Service Overview',
+    overviewProject: 'Project Overview',
+    includedServices: 'Included Services',
+    objectives: 'Objectives',
+    scopeTiered: 'Engagement Details',
+    scopeMonthly: "What's Included",
+    scopeProject: 'Scope of Work',
+    timeline: 'Timeline',
+    timelineNoteLabel: 'Note:',
+    timelineNote: 'Timelines are indicative and may vary depending on the complexity of specific requirements and the speed of feedback during the project. All projects include regular update calls so you stay informed at every step.',
+    priceTiered: 'Selected Package',
+    priceMonthly: 'Monthly Price',
+    priceProject: 'Total Investment',
+    monthlyItems: 'Monthly items',
+    firstMonth: 'First month',
+    upfrontStart: 'Paid in advance to start',
+    billingTitle: 'Billing',
+    billingMonthly: 'After the first month, billing happens automatically every month. You can cancel at any time with 30 days notice.',
+    subtotal: 'Subtotal',
+    discount: 'Discount',
+    total: 'Total',
+    deposit: 'Deposit',
+    onCompletion: 'On completion',
+    monthlyServices: 'Monthly Services',
+    monthlyTotal: 'Monthly total',
+    recommended: 'Recommended',
+    maintenanceTitle: 'Maintenance & Support',
+    maintenanceNote: 'This option is not included in the project price. You can activate it after the project is completed.',
+    ctaMonthly: 'Accept quote & pay first month →',
+    ctaProject: 'Accept quote & pay deposit →'
+  } : {
+    generatingPdf: 'Generiranje PDF-a...',
+    downloadPdf: 'Preuzmi PDF',
+    acceptMonthly: 'Prihvati ponudu i plati prvi mjesec',
+    acceptProject: 'Prihvati ponudu i plati akontaciju',
+    acceptShort: 'Prihvati i plati',
+    monthlyBadge: 'Mjesečni',
+    monthlyTitle: 'Mjesečna Ponuda',
+    projectTitle: 'Projektna Ponuda',
+    preparedFor: 'Pripremljeno za',
+    reference: 'Referenca',
+    date: 'Datum',
+    type: 'Tip',
+    duration: 'Trajanje',
+    monthlyService: 'Mjesečna usluga',
+    overviewMonthly: 'Pregled Usluge',
+    overviewProject: 'Pregled Projekta',
+    includedServices: 'Uključene Usluge',
+    objectives: 'Ciljevi',
+    scopeTiered: 'Detalji Suradnje',
+    scopeMonthly: 'Što je Uključeno',
+    scopeProject: 'Opseg Rada',
+    timeline: 'Vremenski Plan',
+    timelineNoteLabel: 'Napomena:',
+    timelineNote: 'Vremenski planovi su okvirni i mogu varirati ovisno o kompleksnosti specifičnih zahtjeva i brzini povratnih informacija tijekom razvoja. Svi projekti uključuju redovite update sastanke kako biste bili u tijeku sa svakim korakom napretka.',
+    priceTiered: 'Odabrani Paket',
+    priceMonthly: 'Mjesečna Cijena',
+    priceProject: 'Ukupna Investicija',
+    monthlyItems: 'Mjesečna stavke',
+    firstMonth: 'Prvi mjesec',
+    upfrontStart: 'Plaćanje unaprijed za početak',
+    billingTitle: 'Način naplate',
+    billingMonthly: 'Nakon prvog mjeseca, naplata se vrši automatski svakog mjeseca. Uslugu možete otkazati u bilo kojem trenutku s 30 dana najave.',
+    subtotal: 'Međuzbroj',
+    discount: 'Popust',
+    total: 'Ukupno',
+    deposit: 'Akontacija',
+    onCompletion: 'Po završetku',
+    monthlyServices: 'Mjesečne Usluge',
+    monthlyTotal: 'Mjesečno ukupno',
+    recommended: 'Preporučeno',
+    maintenanceTitle: 'Održavanje i Podrška',
+    maintenanceNote: 'Ova opcija nije uključena u cijenu projekta. Možete je aktivirati nakon završetka projekta.',
+    ctaMonthly: 'Prihvati ponudu i plati prvi mjesec →',
+    ctaProject: 'Prihvati ponudu i plati akontaciju →'
+  };
   const activeTier = isTiered
     ? quoteData.tierConfig.tiers.find(t => t.id === selectedTier) || quoteData.tierConfig.tiers[0]
     : null;
@@ -1399,7 +1494,7 @@ export default function QuotePreviewClient() {
                   {downloadingPdf ? (
                     <>
                       <span className="spinner-small"></span>
-                      Generiranje PDF-a...
+                      {T.generatingPdf}
                     </>
                   ) : (
                     <>
@@ -1408,7 +1503,7 @@ export default function QuotePreviewClient() {
                         <polyline points="7 10 12 15 17 10"/>
                         <line x1="12" y1="15" x2="12" y2="3"/>
                       </svg>
-                      Preuzmi PDF
+                      {T.downloadPdf}
                     </>
                   )}
                 </button>
@@ -1424,10 +1519,10 @@ export default function QuotePreviewClient() {
               ) : quoteData.paymentLink && (
                 <a href={quoteData.paymentLink} className={`btn ${isMonthly ? 'btn-monthly' : 'btn-primary'}`}>
                   <span className="mobile-hide">
-                    {isMonthly ? 'Prihvati ponudu i plati prvi mjesec' : 'Prihvati ponudu i plati akontaciju'}
+                    {isMonthly ? T.acceptMonthly : T.acceptProject}
                   </span>
                   <span className="mobile-show">
-                    {isMonthly ? 'Prihvati i plati' : 'Prihvati i plati'}
+                    {T.acceptShort}
                   </span>
                   <span> →</span>
                 </a>
@@ -1441,30 +1536,30 @@ export default function QuotePreviewClient() {
           {/* Service Type Badge */}
           <div className={`service-badge ${isMonthly ? 'bg-purple-500/20 text-purple-400' : 'bg-[#00FF94]/20 text-[#00FF94]'}`}>
             <span>{serviceInfo.icon}</span>
-            <span>{serviceInfo.nameHr}</span>
-            {isMonthly && <span className="ml-2 px-2 py-0.5 bg-purple-500/30 rounded text-xs">Mjesečni</span>}
+            <span>{isEn ? serviceInfo.name : serviceInfo.nameHr}</span>
+            {isMonthly && <span className="ml-2 px-2 py-0.5 bg-purple-500/30 rounded text-xs">{T.monthlyBadge}</span>}
           </div>
 
           <h1 className={`hero-title ${isMonthly ? 'hero-title-monthly' : ''}`}>
-            {quoteData.title || (isMonthly ? 'Mjesečna Ponuda' : 'Projektna Ponuda')}
+            {quoteData.title || (isMonthly ? T.monthlyTitle : T.projectTitle)}
           </h1>
           <p className="hero-subtitle">
-            Pripremljeno za {quoteData.clientName}
+            {T.preparedFor} {quoteData.clientName}
           </p>
 
           <div className="meta-cards">
             <div className={`meta-card ${isMonthly ? 'meta-card-monthly' : ''}`}>
-              <div className="meta-label">Referenca</div>
+              <div className="meta-label">{T.reference}</div>
               <div className={`meta-value ${isMonthly ? 'meta-value-monthly' : ''}`}>{quoteData.reference}</div>
             </div>
             <div className={`meta-card ${isMonthly ? 'meta-card-monthly' : ''}`}>
-              <div className="meta-label">Datum</div>
+              <div className="meta-label">{T.date}</div>
               <div className={`meta-value ${isMonthly ? 'meta-value-monthly' : ''}`}>{quoteData.date}</div>
             </div>
             <div className={`meta-card ${isMonthly ? 'meta-card-monthly' : ''}`}>
-              <div className="meta-label">{isMonthly ? 'Tip' : 'Trajanje'}</div>
+              <div className="meta-label">{isMonthly ? T.type : T.duration}</div>
               <div className={`meta-value ${isMonthly ? 'meta-value-monthly' : ''}`}>
-                {isMonthly ? 'Mjesečna usluga' : quoteData.duration}
+                {isMonthly ? T.monthlyService : quoteData.duration}
               </div>
             </div>
           </div>
@@ -1524,14 +1619,14 @@ export default function QuotePreviewClient() {
           <div className="main-content">
             {/* Overview */}
             <section className="section">
-              <h2 className="section-title">Pregled {isMonthly ? 'Usluge' : 'Projekta'}</h2>
+              <h2 className="section-title">{isMonthly ? T.overviewMonthly : T.overviewProject}</h2>
               <p className="text-large">{quoteData.projectOverview}</p>
             </section>
 
             {/* Services Included - Rich display from quote builder */}
             {quoteData.serviceSelections && (
               <section className="section">
-                <h2 className="section-title">Uključene Usluge</h2>
+                <h2 className="section-title">{T.includedServices}</h2>
                 <div className="services-grid">
                   {/* Web Development */}
                   {quoteData.serviceSelections.webDevelopment?.enabled && quoteData.serviceSelections.webDevelopment?.package && (
@@ -1608,7 +1703,7 @@ export default function QuotePreviewClient() {
             {/* Objectives */}
             {quoteData.objectives && quoteData.objectives.length > 0 && (
               <section className="section">
-                <h2 className="section-title">Ciljevi</h2>
+                <h2 className="section-title">{T.objectives}</h2>
                 <div className="objectives-grid">
                   {quoteData.objectives.map((obj, index) => (
                     <div key={index} className="objective-item">
@@ -1623,7 +1718,7 @@ export default function QuotePreviewClient() {
             {/* Scope */}
             {quoteData.scope && quoteData.scope.length > 0 && (
               <section className="section">
-                <h2 className="section-title">{isTiered ? 'Detalji Suradnje' : isMonthly ? 'Što je Uključeno' : 'Opseg Rada'}</h2>
+                <h2 className="section-title">{isTiered ? T.scopeTiered : isMonthly ? T.scopeMonthly : T.scopeProject}</h2>
                 <div className="scope-grid">
                   {quoteData.scope.map((section, index) => (
                     <div key={index} className={`scope-card ${isMonthly ? 'scope-card-monthly' : ''}`}>
@@ -1645,7 +1740,7 @@ export default function QuotePreviewClient() {
             {/* Timeline - Only for project quotes */}
             {!isMonthly && quoteData.timeline && quoteData.timeline.length > 0 && (
               <section className="section">
-                <h2 className="section-title">Vremenski Plan</h2>
+                <h2 className="section-title">{T.timeline}</h2>
                 <div className="timeline">
                   {quoteData.timeline.map((phase, index) => (
                     <div key={index} className="timeline-item">
@@ -1656,7 +1751,7 @@ export default function QuotePreviewClient() {
                   ))}
                 </div>
                 <div className="timeline-note">
-                  <strong>Napomena:</strong> Vremenski planovi su okvirni i mogu varirati ovisno o kompleksnosti specifičnih zahtjeva i brzini povratnih informacija tijekom razvoja. Svi projekti uključuju redovite update sastanke kako biste bili u tijeku sa svakim korakom napretka.
+                  <strong>{T.timelineNoteLabel}</strong> {T.timelineNote}
                 </div>
               </section>
             )}
@@ -1666,7 +1761,7 @@ export default function QuotePreviewClient() {
           <aside className="sidebar">
             <div className={`pricing-card ${isMonthly ? 'pricing-card-monthly' : ''}`}>
               <div className="pricing-header">
-                <div className="pricing-label">{isTiered ? 'Odabrani Paket' : isMonthly ? 'Mjesečna Cijena' : 'Ukupna Investicija'}</div>
+                <div className="pricing-label">{isTiered ? T.priceTiered : isMonthly ? T.priceMonthly : T.priceProject}</div>
                 <div className={`pricing-amount ${isMonthly ? 'pricing-amount-monthly' : ''}`}>
                   €{isTiered ? activeTier?.price?.toLocaleString() : isMonthly ? quoteData.monthlyPrice?.toLocaleString() : quoteData.pricing?.total?.toLocaleString()}
                   {isMonthly && <span className="pricing-period">/mj</span>}
@@ -1714,7 +1809,7 @@ export default function QuotePreviewClient() {
                   {/* Monthly Items Breakdown */}
                   {quoteData.lineItems?.monthly && quoteData.lineItems.monthly.length > 0 && (
                     <div className="monthly-items-section">
-                      <div className="monthly-section-title">Mjesečna stavke</div>
+                      <div className="monthly-section-title">{T.monthlyItems}</div>
                       {quoteData.lineItems.monthly.map((item, index) => (
                         <div key={index} className="monthly-item">
                           <div>
@@ -1731,20 +1826,20 @@ export default function QuotePreviewClient() {
 
                   <div className={`payment-terms payment-terms-monthly`}>
                     <div className="payment-term">
-                      <span className="payment-term-label">Prvi mjesec</span>
+                      <span className="payment-term-label">{T.firstMonth}</span>
                       <span className={`payment-term-value payment-term-value-monthly`}>
                         €{quoteData.monthlyPrice?.toLocaleString()}
                       </span>
                     </div>
                     <div className="payment-term">
-                      <span className="payment-term-label">Plaćanje unaprijed za početak</span>
+                      <span className="payment-term-label">{T.upfrontStart}</span>
                     </div>
                   </div>
 
                   <div className="billing-info">
-                    <div className="billing-info-title">Način naplate</div>
+                    <div className="billing-info-title">{T.billingTitle}</div>
                     <div className="billing-info-text">
-                      Nakon prvog mjeseca, naplata se vrši automatski svakog mjeseca. Uslugu možete otkazati u bilo kojem trenutku s 30 dana najave.
+                      {T.billingMonthly}
                     </div>
                   </div>
                 </>
@@ -1768,30 +1863,30 @@ export default function QuotePreviewClient() {
                       </>
                     )}
                     <div className="pricing-row subtotal">
-                      <span>Međuzbroj</span>
+                      <span>{T.subtotal}</span>
                       <span>€{quoteData.pricing?.subtotal?.toLocaleString()}</span>
                     </div>
                     {quoteData.pricing?.discountRate > 0 && (
                       <div className="pricing-row discount">
-                        <span>Popust ({(quoteData.pricing.discountRate * 100).toFixed(0)}%)</span>
+                        <span>{T.discount} ({(quoteData.pricing.discountRate * 100).toFixed(0)}%)</span>
                         <span>-€{quoteData.pricing.discountAmount?.toLocaleString()}</span>
                       </div>
                     )}
                     <div className="pricing-row total">
-                      <span>Ukupno</span>
+                      <span>{T.total}</span>
                       <span>€{quoteData.pricing?.total?.toLocaleString()}</span>
                     </div>
                   </div>
 
                   <div className="payment-terms">
                     <div className="payment-term">
-                      <span className="payment-term-label">{((quoteData.pricing?.depositRate ?? 0.5) * 100).toFixed(0)}% Akontacija</span>
+                      <span className="payment-term-label">{((quoteData.pricing?.depositRate ?? 0.5) * 100).toFixed(0)}% {T.deposit}</span>
                       <span className="payment-term-value">
                         €{(quoteData.pricing?.total * (quoteData.pricing?.depositRate ?? 0.5))?.toLocaleString()}
                       </span>
                     </div>
                     <div className="payment-term">
-                      <span className="payment-term-label">{(100 - (quoteData.pricing?.depositRate ?? 0.5) * 100).toFixed(0)}% Po završetku</span>
+                      <span className="payment-term-label">{(100 - (quoteData.pricing?.depositRate ?? 0.5) * 100).toFixed(0)}% {T.onCompletion}</span>
                       <span className="payment-term-value">
                         €{(quoteData.pricing?.total * (1 - (quoteData.pricing?.depositRate ?? 0.5)))?.toLocaleString()}
                       </span>
@@ -1801,7 +1896,7 @@ export default function QuotePreviewClient() {
                   {/* Monthly Items from Quote Builder */}
                   {quoteData.lineItems?.monthly && quoteData.lineItems.monthly.length > 0 && (
                     <div className="monthly-items-section">
-                      <div className="monthly-section-title">Mjesečne Usluge</div>
+                      <div className="monthly-section-title">{T.monthlyServices}</div>
                       {quoteData.lineItems.monthly.map((item, index) => (
                         <div key={index} className="monthly-item">
                           <div>
@@ -1814,7 +1909,7 @@ export default function QuotePreviewClient() {
                         </div>
                       ))}
                       <div className="pricing-row total" style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid rgba(168, 85, 247, 0.3)' }}>
-                        <span>Mjesečno ukupno</span>
+                        <span>{T.monthlyTotal}</span>
                         <span style={{ color: '#A855F7' }}>€{quoteData.pricing?.monthlyPrice?.toLocaleString()}/mj</span>
                       </div>
                     </div>
@@ -1824,11 +1919,11 @@ export default function QuotePreviewClient() {
                   {quoteData.maintenance?.enabled && (!quoteData.lineItems?.monthly || quoteData.lineItems.monthly.length === 0) && (
                     <div className="maintenance-section">
                       <div className="maintenance-header">
-                        <span className="maintenance-badge">Preporučeno</span>
-                        <span className="maintenance-title">Održavanje i Podrška</span>
+                        <span className="maintenance-badge">{T.recommended}</span>
+                        <span className="maintenance-title">{T.maintenanceTitle}</span>
                       </div>
                       <div className="maintenance-price">
-                        <span className="maintenance-price-label">Mjesečna usluga</span>
+                        <span className="maintenance-price-label">{T.monthlyService}</span>
                         <span className="maintenance-price-value">€{quoteData.maintenance.price?.toLocaleString()}/mj</span>
                       </div>
                       {quoteData.maintenance.description && (
@@ -1837,7 +1932,7 @@ export default function QuotePreviewClient() {
                         </div>
                       )}
                       <div className="maintenance-note">
-                        Ova opcija nije uključena u cijenu projekta. Možete je aktivirati nakon završetka projekta.
+                        {T.maintenanceNote}
                       </div>
                     </div>
                   )}
@@ -1846,7 +1941,7 @@ export default function QuotePreviewClient() {
 
               {quoteData.paymentLink && (
                 <a href={quoteData.paymentLink} className={`cta-button ${isMonthly ? 'cta-button-monthly' : ''}`}>
-                  {isMonthly ? 'Prihvati ponudu i plati prvi mjesec →' : 'Prihvati ponudu i plati akontaciju →'}
+                  {isMonthly ? T.ctaMonthly : T.ctaProject}
                 </a>
               )}
             </div>

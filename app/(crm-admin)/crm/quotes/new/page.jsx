@@ -37,6 +37,7 @@ export default function QuoteMaker() {
   const [selectedAgencyServices, setSelectedAgencyServices] = useState([]); // for agency package
   const [agencyPricingMode, setAgencyPricingMode] = useState('combined'); // 'combined' or 'separate'
   const [selectedCompany, setSelectedCompany] = useState('progmatiq'); // 'progmatiq' or 'endemik'
+  const [quoteLanguage, setQuoteLanguage] = useState('hr'); // 'hr' or 'en' - jezik javne stranice i PDF-a
 
   // Load clients and leads on mount
   useEffect(() => {
@@ -440,6 +441,7 @@ export default function QuoteMaker() {
         status: 'draft',
 
         quote_data: {
+          language: quoteLanguage,
           clientName: formData.clientName,
           clientEmail: formData.clientEmail,
           reference: `NF-${new Date().toISOString().split('T')[0].replace(/-/g, '')}-${formData.clientName.substring(0, 3).toUpperCase()}`,
@@ -653,6 +655,36 @@ export default function QuoteMaker() {
                   </div>
                   <div className="text-xs text-[#8E8E8E] truncate">{company.name}</div>
                   <div className="text-xs text-[#6E6E6E]">Potpisuje: {company.signatory}</div>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Quote Language Selection */}
+          <section className="bg-[#0F0F0F] p-6 rounded-lg border border-white/[0.07] mb-6">
+            <h2 className="text-xl font-bold text-[#00FF94] mb-4">Jezik ponude</h2>
+            <div className="flex gap-4">
+              {[
+                { id: 'hr', label: 'Hrvatski', note: 'Za domaće klijente' },
+                { id: 'en', label: 'English', note: 'Za međunarodne klijente' },
+              ].map((lang) => (
+                <button
+                  key={lang.id}
+                  type="button"
+                  onClick={() => setQuoteLanguage(lang.id)}
+                  className={`flex-1 p-4 rounded-xl border-2 transition-all text-left ${
+                    quoteLanguage === lang.id
+                      ? 'border-[#00FF94] bg-[#00FF94]/10'
+                      : 'border-white/[0.07] hover:border-white/[0.14] bg-[#0F0F0F]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="text-lg font-bold text-[#F2F2F2]">{lang.label}</div>
+                    {quoteLanguage === lang.id && (
+                      <Check size={16} className="text-[#00FF94]" />
+                    )}
+                  </div>
+                  <div className="text-xs text-[#6E6E6E]">{lang.note}</div>
                 </button>
               ))}
             </div>

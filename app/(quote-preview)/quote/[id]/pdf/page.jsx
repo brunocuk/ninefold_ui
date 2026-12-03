@@ -103,8 +103,80 @@ export default function QuotePdfTemplate() {
   }
 
   const isMonthly = quoteData.quote_type === 'monthly';
+  const isEn = quoteData.quote_data?.language === 'en';
   const serviceInfo = getServiceType(quoteData.service_type || 'web_development');
   const company = getCompany(quoteData.issuer_company);
+
+  // UI labels (hr default, en for international quotes via quote_data.language)
+  const L = isEn ? {
+    title: 'QUOTE',
+    titleMonthly: 'MONTHLY QUOTE',
+    monthlyBadge: 'Monthly',
+    client: 'Client',
+    address: 'ADDRESS',
+    taxId: 'TAX ID:',
+    issueDate: 'Date of issue',
+    quoteDate: 'QUOTE DATE',
+    validUntil: 'VALID UNTIL',
+    type: 'TYPE',
+    monthlyService: 'Monthly service',
+    overview: 'PROJECT OVERVIEW',
+    perMonth: 'per month',
+    included: "WHAT'S INCLUDED",
+    scope: 'SCOPE OF WORK',
+    itemHeader: 'ITEM & DESCRIPTION',
+    qty: 'QTY',
+    price: 'PRICE',
+    total: 'TOTAL',
+    unit: '1',
+    subtotal: 'Subtotal',
+    discount: 'Discount',
+    totalDue: 'Total due',
+    billing: 'Billing',
+    paymentTerms: 'Payment terms',
+    firstMonth: 'First month (paid in advance)',
+    nextMonths: 'Each following month',
+    deposit: 'Deposit (before work begins)',
+    onCompletion: 'On project completion',
+    note: 'Note',
+    monthlyNote: 'The service is billed monthly, in advance. The first month is paid upfront to start the engagement. You can cancel at any time with 30 days notice. This quote is valid for 30 days from the date of issue.',
+    projectNote: 'Timelines are indicative and may vary depending on the complexity of specific requirements and the speed of feedback during the project. All projects include regular update calls so you stay informed at every step. This quote is valid for 30 days from the date of issue.',
+    owner: 'OWNER'
+  } : {
+    title: 'PONUDA',
+    titleMonthly: 'MJESEČNA PONUDA',
+    monthlyBadge: 'Mjesečno',
+    client: 'Klijent',
+    address: 'ADRESA',
+    taxId: 'OIB:',
+    issueDate: 'Datum izdavanja',
+    quoteDate: 'DATUM PONUDE',
+    validUntil: 'VRIJEDI DO',
+    type: 'TIP',
+    monthlyService: 'Mjesečna usluga',
+    overview: 'OPIS PROJEKTA',
+    perMonth: 'mjesečno',
+    included: 'ŠTO JE UKLJUČENO',
+    scope: 'OPSEG RADA',
+    itemHeader: 'NAZIV I OPIS',
+    qty: 'KOL',
+    price: 'CIJENA',
+    total: 'UKUPNO',
+    unit: '1 kom',
+    subtotal: 'Međuzbroj',
+    discount: 'Popust',
+    totalDue: 'Ukupno za plaćanje',
+    billing: 'Način naplate',
+    paymentTerms: 'Uvjeti plaćanja',
+    firstMonth: 'Prvi mjesec (plaćanje unaprijed)',
+    nextMonths: 'Svaki sljedeći mjesec',
+    deposit: 'Akontacija (prije početka rada)',
+    onCompletion: 'Po završetku projekta',
+    note: 'Napomena',
+    monthlyNote: 'Usluga se naplaćuje mjesečno, unaprijed. Za početak suradnje potrebno je platiti prvi mjesec. Uslugu možete otkazati u bilo kojem trenutku s 30 dana najave. Ponuda vrijedi 30 dana od datuma izdavanja.',
+    projectNote: 'Vremenski planovi su okvirni i mogu varirati ovisno o kompleksnosti specifičnih zahtjeva i brzini povratnih informacija tijekom razvoja. Svi projekti uključuju redovite update sastanke kako biste bili u tijeku sa svakim korakom napretka. Ponuda vrijedi 30 dana od datuma izdavanja.',
+    owner: 'VLASNIK'
+  };
 
   const pricing = quoteData.pricing || {};
   const items = pricing.items || [];
@@ -117,7 +189,7 @@ export default function QuotePdfTemplate() {
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('hr-HR', {
+    return date.toLocaleDateString(isEn ? 'en-GB' : 'hr-HR', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric'
@@ -125,7 +197,7 @@ export default function QuotePdfTemplate() {
   };
 
   const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('hr-HR', {
+    return new Intl.NumberFormat(isEn ? 'en-GB' : 'hr-HR', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }).format(amount) + ' €';
@@ -487,48 +559,48 @@ export default function QuotePdfTemplate() {
 
         {/* Document Title */}
         <h1 style={styles.documentTitle}>
-          {isMonthly ? 'MJESEČNA PONUDA' : 'PONUDA'} {quoteData.reference}
+          {isMonthly ? L.titleMonthly : L.title} {quoteData.reference}
         </h1>
 
         {/* Service Type Badge */}
         <div style={styles.serviceBadge}>
           <span>{serviceInfo.icon}</span>
-          <span>{serviceInfo.nameHr}</span>
-          {isMonthly && <span style={{ marginLeft: '8px', padding: '2px 8px', background: accentColor, color: 'white', borderRadius: '4px' }}>Mjesečno</span>}
+          <span>{isEn ? serviceInfo.name : serviceInfo.nameHr}</span>
+          {isMonthly && <span style={{ marginLeft: '8px', padding: '2px 8px', background: accentColor, color: 'white', borderRadius: '4px' }}>{L.monthlyBadge}</span>}
         </div>
 
         {/* Info Section */}
         <div style={styles.infoSection}>
           <div>
-            <h3 style={styles.infoBlockTitle}>Klijent</h3>
+            <h3 style={styles.infoBlockTitle}>{L.client}</h3>
             <div style={styles.clientName}>{quoteData.client_name}</div>
             {quoteData.quote_data?.clientAddress && (
               <div style={styles.infoRow}>
-                <span style={styles.infoLabel}>ADRESA</span>
+                <span style={styles.infoLabel}>{L.address}</span>
                 <span style={styles.infoValue}>{quoteData.quote_data.clientAddress}</span>
               </div>
             )}
             {quoteData.quote_data?.clientOib && (
               <div style={styles.infoRow}>
-                <span style={styles.infoLabel}>OIB:</span>
+                <span style={styles.infoLabel}>{L.taxId}</span>
                 <span style={styles.infoValue}>{quoteData.quote_data.clientOib}</span>
               </div>
             )}
           </div>
           <div>
-            <h3 style={styles.infoBlockTitle}>Datum izdavanja</h3>
+            <h3 style={styles.infoBlockTitle}>{L.issueDate}</h3>
             <div style={styles.infoRow}>
-              <span style={styles.infoLabel}>DATUM PONUDE</span>
+              <span style={styles.infoLabel}>{L.quoteDate}</span>
               <span style={styles.infoValue}>{formatDate(quoteData.created_at)}</span>
             </div>
             <div style={styles.infoRow}>
-              <span style={styles.infoLabel}>VRIJEDI DO</span>
+              <span style={styles.infoLabel}>{L.validUntil}</span>
               <span style={styles.infoValue}>{formatDate(new Date(new Date(quoteData.created_at).getTime() + 30 * 24 * 60 * 60 * 1000))}</span>
             </div>
             {isMonthly && (
               <div style={styles.infoRow}>
-                <span style={styles.infoLabel}>TIP</span>
-                <span style={styles.infoValue}>Mjesečna usluga</span>
+                <span style={styles.infoLabel}>{L.type}</span>
+                <span style={styles.infoValue}>{L.monthlyService}</span>
               </div>
             )}
           </div>
@@ -537,7 +609,7 @@ export default function QuotePdfTemplate() {
         {/* Project Overview/Summary */}
         {quoteData.project_overview && (
           <div style={styles.overviewSection}>
-            <div style={styles.overviewTitle}>OPIS PROJEKTA</div>
+            <div style={styles.overviewTitle}>{L.overview}</div>
             <div style={styles.overviewText}>{quoteData.project_overview}</div>
           </div>
         )}
@@ -546,14 +618,14 @@ export default function QuotePdfTemplate() {
         {isMonthly && (
           <div style={styles.monthlyHighlight}>
             <div style={styles.monthlyPrice}>{formatCurrency(monthlyPrice)}</div>
-            <div style={styles.monthlyLabel}>mjesečno</div>
+            <div style={styles.monthlyLabel}>{L.perMonth}</div>
           </div>
         )}
 
         {/* Scope Section - for monthly quotes, show "What's Included" */}
         {quoteData.scope && quoteData.scope.length > 0 && (
           <div style={styles.scopeSection}>
-            <div style={styles.scopeTitle}>{isMonthly ? 'ŠTO JE UKLJUČENO' : 'OPSEG RADA'}</div>
+            <div style={styles.scopeTitle}>{isMonthly ? L.included : L.scope}</div>
             {quoteData.scope.map((section, index) => (
               <div key={index} style={styles.scopeItem}>
                 <div style={styles.scopeItemTitle}>
@@ -577,10 +649,10 @@ export default function QuotePdfTemplate() {
         {!isMonthly && items.length > 0 && (
           <div style={styles.itemsSection}>
             <div style={styles.itemsHeader}>
-              <span>NAZIV I OPIS</span>
-              <span style={styles.itemsHeaderRight}>KOL</span>
-              <span style={styles.itemsHeaderRight}>CIJENA</span>
-              <span style={styles.itemsHeaderRight}>UKUPNO</span>
+              <span>{L.itemHeader}</span>
+              <span style={styles.itemsHeaderRight}>{L.qty}</span>
+              <span style={styles.itemsHeaderRight}>{L.price}</span>
+              <span style={styles.itemsHeaderRight}>{L.total}</span>
             </div>
             {items.map((item, index) => (
               <div key={index} style={styles.itemRow}>
@@ -590,7 +662,7 @@ export default function QuotePdfTemplate() {
                     <div style={styles.itemDescription}>{item.description}</div>
                   )}
                 </div>
-                <span style={styles.itemValue}>1 kom</span>
+                <span style={styles.itemValue}>{L.unit}</span>
                 <span style={styles.itemValue}>{formatCurrency(item.price)}</span>
                 <span style={styles.itemValue}>{formatCurrency(item.price)}</span>
               </div>
@@ -603,17 +675,17 @@ export default function QuotePdfTemplate() {
           <div style={styles.totalsSection}>
             <div style={styles.totalsBox}>
               <div style={{ ...styles.totalRow, ...styles.totalRowSubtotal }}>
-                <span style={styles.totalLabel}>Međuzbroj</span>
+                <span style={styles.totalLabel}>{L.subtotal}</span>
                 <span style={styles.totalValue}>{formatCurrency(subtotal)}</span>
               </div>
               {discountRate > 0 && (
                 <div style={{ ...styles.totalRow, ...styles.totalRowDiscount }}>
-                  <span>Popust ({(discountRate * 100).toFixed(0)}%)</span>
+                  <span>{L.discount} ({(discountRate * 100).toFixed(0)}%)</span>
                   <span style={styles.totalValue}>-{formatCurrency(discountAmount)}</span>
                 </div>
               )}
               <div style={{ ...styles.totalRow, ...styles.totalRowGrand }}>
-                <span style={styles.totalLabelGrand}>Ukupno za plaćanje</span>
+                <span style={styles.totalLabelGrand}>{L.totalDue}</span>
                 <span style={styles.totalValue}>{formatCurrency(total)}</span>
               </div>
             </div>
@@ -622,26 +694,26 @@ export default function QuotePdfTemplate() {
 
         {/* Payment Terms */}
         <div style={styles.paymentSection}>
-          <div style={styles.paymentTitle}>{isMonthly ? 'Način naplate' : 'Uvjeti plaćanja'}</div>
+          <div style={styles.paymentTitle}>{isMonthly ? L.billing : L.paymentTerms}</div>
           {isMonthly ? (
             <>
               <div style={styles.paymentRow}>
-                <span style={styles.paymentLabel}>Prvi mjesec (plaćanje unaprijed)</span>
+                <span style={styles.paymentLabel}>{L.firstMonth}</span>
                 <span style={styles.paymentValue}>{formatCurrency(monthlyPrice)}</span>
               </div>
               <div style={{ ...styles.paymentRow, ...styles.paymentRowLast }}>
-                <span style={styles.paymentLabel}>Svaki sljedeći mjesec</span>
+                <span style={styles.paymentLabel}>{L.nextMonths}</span>
                 <span style={styles.paymentValue}>{formatCurrency(monthlyPrice)}</span>
               </div>
             </>
           ) : (
             <>
               <div style={styles.paymentRow}>
-                <span style={styles.paymentLabel}>{(depositRate * 100).toFixed(0)}% Akontacija (prije početka rada)</span>
+                <span style={styles.paymentLabel}>{(depositRate * 100).toFixed(0)}% {L.deposit}</span>
                 <span style={styles.paymentValue}>{formatCurrency(total * depositRate)}</span>
               </div>
               <div style={{ ...styles.paymentRow, ...styles.paymentRowLast }}>
-                <span style={styles.paymentLabel}>{(100 - depositRate * 100).toFixed(0)}% Po završetku projekta</span>
+                <span style={styles.paymentLabel}>{(100 - depositRate * 100).toFixed(0)}% {L.onCompletion}</span>
                 <span style={styles.paymentValue}>{formatCurrency(total * (1 - depositRate))}</span>
               </div>
             </>
@@ -650,21 +722,9 @@ export default function QuotePdfTemplate() {
 
         {/* Notes */}
         <div style={styles.notesSection}>
-          <div style={styles.notesTitle}>Napomena</div>
+          <div style={styles.notesTitle}>{L.note}</div>
           <div style={styles.notesText}>
-            {isMonthly ? (
-              <>
-                Usluga se naplaćuje mjesečno, unaprijed. Za početak suradnje potrebno je platiti prvi mjesec.
-                Uslugu možete otkazati u bilo kojem trenutku s 30 dana najave.
-                Ponuda vrijedi 30 dana od datuma izdavanja.
-              </>
-            ) : (
-              <>
-                Vremenski planovi su okvirni i mogu varirati ovisno o kompleksnosti specifičnih zahtjeva i brzini povratnih informacija tijekom razvoja.
-                Svi projekti uključuju redovite update sastanke kako biste bili u tijeku sa svakim korakom napretka.
-                Ponuda vrijedi 30 dana od datuma izdavanja.
-              </>
-            )}
+            {isMonthly ? L.monthlyNote : L.projectNote}
           </div>
         </div>
 
@@ -672,7 +732,7 @@ export default function QuotePdfTemplate() {
         <div style={styles.signatureSection}>
           <div style={styles.signatureBox}>
             <div style={styles.signatureLine}>
-              <div style={styles.signatureLabel}>VLASNIK</div>
+              <div style={styles.signatureLabel}>{L.owner}</div>
               <div style={styles.signatureName}>{company.signatory}</div>
             </div>
           </div>

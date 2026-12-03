@@ -107,7 +107,7 @@ export async function GET(request, { params }) {
       .replace(/[^a-zA-Z0-9\s-]/g, '')
       .replace(/\s+/g, '_')
       .substring(0, 50);
-    const filename = `Ponuda_${quote.reference || 'NF'}_${safeName}.pdf`;
+    const filename = `${quote.quote_data?.language === 'en' ? 'Quote' : 'Ponuda'}_${quote.reference || 'NF'}_${safeName}.pdf`;
 
     // Return PDF
     return new Response(pdf, {
