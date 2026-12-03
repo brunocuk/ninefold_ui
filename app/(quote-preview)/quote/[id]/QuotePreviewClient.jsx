@@ -96,7 +96,9 @@ export default function QuotePreviewClient() {
           serviceSelections: data.service_selections || null,
           lineItems: data.quote_data?.lineItems || null,
           // Maintenance tier picker (recurring quotes with selectable packages)
-          tierConfig: data.quote_data?.maintenance?.tiers?.length > 0 ? data.quote_data.maintenance : null
+          tierConfig: data.quote_data?.maintenance?.tiers?.length > 0 ? data.quote_data.maintenance : null,
+          // Optional full-upfront payment option with discount
+          fullPayment: data.quote_data?.fullPayment || null
         };
 
         setQuoteData(formattedData);
@@ -262,7 +264,9 @@ export default function QuotePreviewClient() {
     maintenanceTitle: 'Maintenance & Support',
     maintenanceNote: 'This option is not included in the project price. You can activate it after the project is completed.',
     ctaMonthly: 'Accept quote & pay first month →',
-    ctaProject: 'Accept quote & pay deposit →'
+    ctaProject: 'Accept quote & pay deposit →',
+    ctaFull: (pct) => `Pay in full & save ${pct}% →`,
+    ctaFullNote: (amount, total) => `€${amount} instead of €${total}, nothing left to pay on delivery`
   } : {
     generatingPdf: 'Generiranje PDF-a...',
     downloadPdf: 'Preuzmi PDF',
@@ -307,7 +311,9 @@ export default function QuotePreviewClient() {
     maintenanceTitle: 'Održavanje i Podrška',
     maintenanceNote: 'Ova opcija nije uključena u cijenu projekta. Možete je aktivirati nakon završetka projekta.',
     ctaMonthly: 'Prihvati ponudu i plati prvi mjesec →',
-    ctaProject: 'Prihvati ponudu i plati akontaciju →'
+    ctaProject: 'Prihvati ponudu i plati akontaciju →',
+    ctaFull: (pct) => `Plati sve odmah i uštedi ${pct}% →`,
+    ctaFullNote: (amount, total) => `€${amount} umjesto €${total}, bez druge rate po isporuci`
   };
   const activeTier = isTiered
     ? quoteData.tierConfig.tiers.find(t => t.id === selectedTier) || quoteData.tierConfig.tiers[0]
@@ -1150,6 +1156,36 @@ export default function QuotePreviewClient() {
           transform: scale(1.02);
         }
 
+        .cta-button-full {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          margin-top: 10px;
+          padding: 13px 20px;
+          border-radius: 999px;
+          background: rgba(0, 255, 148, 0.08);
+          border: 1px solid rgba(0, 255, 148, 0.35);
+          color: #00FF94;
+          font-weight: 500;
+          font-size: 14px;
+          text-decoration: none;
+          transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .cta-button-full:hover {
+          transform: scale(1.02);
+          background: rgba(0, 255, 148, 0.14);
+        }
+
+        .cta-button-full-note {
+          font-size: 12px;
+          color: #8E8E8E;
+          font-weight: 400;
+          margin-top: 2px;
+        }
+
         /* Responsive */
         .mobile-show {
           display: none;
@@ -1942,6 +1978,15 @@ export default function QuotePreviewClient() {
               {quoteData.paymentLink && (
                 <a href={quoteData.paymentLink} className={`cta-button ${isMonthly ? 'cta-button-monthly' : ''}`}>
                   {isMonthly ? T.ctaMonthly : T.ctaProject}
+                </a>
+              )}
+
+              {!isMonthly && quoteData.fullPayment?.checkoutUrl && (
+                <a href={quoteData.fullPayment.checkoutUrl} className="cta-button-full">
+                  <span>{T.ctaFull(Math.round((quoteData.fullPayment.discountRate || 0.15) * 100))}</span>
+                  <span className="cta-button-full-note">
+                    {T.ctaFullNote(quoteData.fullPayment.amount?.toLocaleString(), quoteData.pricing?.total?.toLocaleString())}
+                  </span>
                 </a>
               )}
             </div>

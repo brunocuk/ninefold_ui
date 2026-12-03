@@ -716,6 +716,16 @@ export default function QuotePdfTemplate() {
                 <span style={styles.paymentLabel}>{(100 - depositRate * 100).toFixed(0)}% {L.onCompletion}</span>
                 <span style={styles.paymentValue}>{formatCurrency(total * (1 - depositRate))}</span>
               </div>
+              {quoteData.quote_data?.fullPayment?.checkoutUrl && (
+                <div style={{ ...styles.paymentRow, ...styles.paymentRowLast, borderTop: '1px dashed #d5d5d5' }}>
+                  <span style={styles.paymentLabel}>
+                    {isEn
+                      ? `Or pay in full upfront (${Math.round((quoteData.quote_data.fullPayment.discountRate || 0.15) * 100)}% discount)`
+                      : `Ili cijeli iznos unaprijed (${Math.round((quoteData.quote_data.fullPayment.discountRate || 0.15) * 100)}% popusta)`}
+                  </span>
+                  <span style={styles.paymentValue}>{formatCurrency(quoteData.quote_data.fullPayment.amount)}</span>
+                </div>
+              )}
             </>
           )}
         </div>

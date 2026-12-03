@@ -38,6 +38,8 @@ export default function QuoteMaker() {
   const [agencyPricingMode, setAgencyPricingMode] = useState('combined'); // 'combined' or 'separate'
   const [selectedCompany, setSelectedCompany] = useState('progmatiq'); // 'progmatiq' or 'endemik'
   const [quoteLanguage, setQuoteLanguage] = useState('hr'); // 'hr' or 'en' - jezik javne stranice i PDF-a
+  const [offerFullPayment, setOfferFullPayment] = useState(false); // drugi payment link: cijeli iznos unaprijed s popustom
+  const FULL_PAYMENT_DISCOUNT = 0.15;
 
   // Load clients and leads on mount
   useEffect(() => {
@@ -90,6 +92,8 @@ export default function QuoteMaker() {
       objectives: ['', '', '', ''],
       paymentLink: '',
       revolutOrderId: '',
+      fullPaymentLink: '',
+      fullPaymentOrderId: '',
 
       // Dynamic scope from service template
       scope: JSON.parse(JSON.stringify(service.defaultScope)),
@@ -385,10 +389,40 @@ export default function QuoteMaker() {
       const data = await response.json();
 
       if (response.ok && data.checkout_url) {
+        let fullPaymentLink = '';
+        let fullPaymentOrderId = '';
+
+        // Optional second link: full amount upfront with a discount (project quotes only)
+        if (!isMonthly && offerFullPayment) {
+          const fullAmount = calculateTotal() * (1 - FULL_PAYMENT_DISCOUNT);
+          const fullResponse = await fetch('/api/quotes/create-payment-link-preview', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              amount: Math.round(fullAmount * 100),
+              currency: 'EUR',
+              clientEmail: formData.clientEmail,
+              clientName: formData.clientName,
+              description: `Full payment (${(FULL_PAYMENT_DISCOUNT * 100).toFixed(0)}% discount) for ${formData.clientName} - ${formData.projectOverview.substring(0, 80)}`,
+            }),
+          });
+          const fullData = await fullResponse.json();
+          if (fullResponse.ok && fullData.checkout_url) {
+            fullPaymentLink = fullData.checkout_url;
+            fullPaymentOrderId = fullData.order_id;
+          } else {
+            toast.error('Full payment link failed: ' + (fullData.error || 'unknown error'));
+          }
+        }
+
         setFormData({
           ...formData,
           paymentLink: data.checkout_url,
           revolutOrderId: data.order_id,
+          fullPaymentLink,
+          fullPaymentOrderId,
         });
         setLinkGenerated(true);
       } else {
@@ -442,6 +476,14 @@ export default function QuoteMaker() {
 
         quote_data: {
           language: quoteLanguage,
+          ...(!isMonthly && formData.fullPaymentLink ? {
+            fullPayment: {
+              checkoutUrl: formData.fullPaymentLink,
+              orderId: formData.fullPaymentOrderId,
+              discountRate: FULL_PAYMENT_DISCOUNT,
+              amount: Math.round(total * (1 - FULL_PAYMENT_DISCOUNT) * 100) / 100,
+            }
+          } : {}),
           clientName: formData.clientName,
           clientEmail: formData.clientEmail,
           reference: `NF-${new Date().toISOString().split('T')[0].replace(/-/g, '')}-${formData.clientName.substring(0, 3).toUpperCase()}`,
@@ -868,6 +910,27 @@ export default function QuoteMaker() {
                 <div>
                   <label className="block text-[#8F8F8F] text-sm mb-2">Payment Link</label>
 
+                  {quoteType !== 'monthly' && (
+                    <label className="flex items-center gap-3 p-3 mb-3 rounded border border-white/[0.07] bg-[#0F0F0F] cursor-pointer hover:border-white/[0.14] transition-all">
+                      <input
+                        type="checkbox"
+                        checked={offerFullPayment}
+                        onChange={(e) => {
+                          setOfferFullPayment(e.target.checked);
+                          setLinkGenerated(false);
+                          setFormData({ ...formData, fullPaymentLink: '', fullPaymentOrderId: '' });
+                        }}
+                        className="w-4 h-4 accent-[#00FF94]"
+                      />
+                      <span className="text-sm text-[#C9C9C9]">
+                        Ponudi i plaćanje cijelog iznosa unaprijed uz {(FULL_PAYMENT_DISCOUNT * 100).toFixed(0)}% popusta
+                        {calculateTotal() > 0 && (
+                          <span className="text-[#6E6E6E]"> (€{Math.round(calculateTotal() * (1 - FULL_PAYMENT_DISCOUNT) * 100) / 100} umjesto €{calculateTotal()})</span>
+                        )}
+                      </span>
+                    </label>
+                  )}
+
                   <button
                     onClick={handleGeneratePaymentLink}
                     disabled={generatingLink || !formData.clientName || !formData.clientEmail || (quoteType === 'monthly' ? formData.monthlyPrice <= 0 : calculateTotal() <= 0)}
@@ -923,6 +986,9 @@ export default function QuoteMaker() {
                         ? '✓ First month payment link generated! This will be included in the quote.'
                         : `✓ Deposit payment link generated (${(formData.depositRate * 100).toFixed(0)}% of total)! This will be included in the quote.`
                       }
+                      {formData.fullPaymentLink && (
+                        <div className="mt-1">✓ Full payment link generated ({(FULL_PAYMENT_DISCOUNT * 100).toFixed(0)}% discount). Both options will show on the quote.</div>
+                      )}
                     </div>
                   )}
                 </div>

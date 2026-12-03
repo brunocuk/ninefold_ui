@@ -103,12 +103,24 @@ async function handleOrderCompleted(event) {
 
   console.log('🎉 ORDER COMPLETED!');
   console.log('💰 Payment successful for order:', order_id);
-  
-  // Find quote by revolut_order_id
-  const { data: quotes, error: fetchError } = await supabase
+
+  // Find quote by revolut_order_id (deposit / first month order)
+  let paidVia = 'deposit';
+  let { data: quotes, error: fetchError } = await supabase
     .from('quotes')
     .select('*')
     .eq('revolut_order_id', order_id);
+
+  // Fallback: full-upfront payment order (quote_data.fullPayment.orderId)
+  if (!fetchError && (!quotes || quotes.length === 0)) {
+    const fullLookup = await supabase
+      .from('quotes')
+      .select('*')
+      .eq('quote_data->fullPayment->>orderId', order_id);
+    quotes = fullLookup.data;
+    fetchError = fullLookup.error;
+    paidVia = 'full';
+  }
 
   if (fetchError || !quotes || quotes.length === 0) {
     console.error('❌ Quote not found for order:', order_id);
@@ -117,7 +129,7 @@ async function handleOrderCompleted(event) {
   }
 
   const quote = quotes[0];
-  console.log('✅ Found quote:', quote.quote_number);
+  console.log(`✅ Found quote: ${quote.quote_number} (paid via ${paidVia})`);
 
   // Update quote status
   const { error: updateError } = await supabase
@@ -127,6 +139,7 @@ async function handleOrderCompleted(event) {
       payment_received: true,
       payment_received_at: new Date().toISOString(),
       revolut_payment_state: 'COMPLETED',
+      quote_data: { ...(quote.quote_data || {}), paidVia },
     })
     .eq('id', quote.id);
 
@@ -137,6 +150,13 @@ async function handleOrderCompleted(event) {
 
   console.log(`✅ Quote ${quote.quote_number} marked as ACCEPTED & PAID!`);
   console.log('');
+
+  // Cancel the sibling order so the client can't accidentally pay twice
+  if (paidVia === 'full' && quote.revolut_order_id) {
+    await cancelRevolutOrder(quote.revolut_order_id, 'deposit');
+  } else if (paidVia === 'deposit' && quote.quote_data?.fullPayment?.orderId) {
+    await cancelRevolutOrder(quote.quote_data.fullPayment.orderId, 'full payment');
+  }
 
   // Accrue salesperson commission for the deposit payment.
   // UNIQUE(quote_id, kind) + ignoreDuplicates keeps webhook retries idempotent.
@@ -152,7 +172,9 @@ async function handleOrderCompleted(event) {
     } else {
       const rate = Number(salesUser.commission_rate ?? 0.2);
       const depositRate = quote.pricing?.depositRate ?? 0.5;
-      const baseAmount = Math.round((quote.pricing?.total || 0) * depositRate * 100) / 100;
+      const baseAmount = paidVia === 'full'
+        ? Math.round((quote.quote_data?.fullPayment?.amount || 0) * 100) / 100
+        : Math.round((quote.pricing?.total || 0) * depositRate * 100) / 100;
 
       const { error: commissionError } = await supabase
         .from('sales_commissions')
@@ -180,6 +202,30 @@ async function handleOrderCompleted(event) {
   // await sendPaymentConfirmationEmail(quote);
 }
 
+// Cancel a Revolut order (used to void the unused payment option once the other one is paid)
+async function cancelRevolutOrder(orderId, label) {
+  try {
+    const apiKey = process.env.REVOLUT_MERCHANT_SECRET_KEY;
+    if (!apiKey || !orderId) return;
+
+    const isSandbox = apiKey.startsWith('sk_sandbox');
+    const apiEndpoint = isSandbox
+      ? 'https://sandbox-merchant.revolut.com/api/1.0/orders'
+      : 'https://merchant.revolut.com/api/1.0/orders';
+
+    const res = await fetch(`${apiEndpoint}/${orderId}/cancel`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Revolut-API-Version': process.env.REVOLUT_API_VERSION || '2024-09-01',
+      },
+    });
+    console.log(`🧹 Cancelled unused ${label} order ${orderId}: HTTP ${res.status}`);
+  } catch (error) {
+    console.error(`Could not cancel ${label} order ${orderId}:`, error.message);
+  }
+}
+
 async function handleOrderAuthorised(event) {
   const { order_id } = event;
   
@@ -200,14 +246,16 @@ async function handleOrderCancelled(event) {
   const { order_id } = event;
   
   console.log('⚠️  ORDER CANCELLED');
-  
-  // Update payment state
+
+  // Update payment state (never downgrade a COMPLETED quote, e.g. when the
+  // unused deposit order is auto-cancelled after a full upfront payment)
   await supabase
     .from('quotes')
     .update({
       revolut_payment_state: 'CANCELLED',
     })
-    .eq('revolut_order_id', order_id);
+    .eq('revolut_order_id', order_id)
+    .neq('revolut_payment_state', 'COMPLETED');
 
   console.log('✅ Quote payment state updated to CANCELLED');
 }
@@ -216,14 +264,15 @@ async function handleOrderFailed(event) {
   const { order_id } = event;
   
   console.log('❌ ORDER FAILED (payment failed)');
-  
-  // Update payment state
+
+  // Update payment state (never downgrade a COMPLETED quote)
   await supabase
     .from('quotes')
     .update({
       revolut_payment_state: 'FAILED',
     })
-    .eq('revolut_order_id', order_id);
+    .eq('revolut_order_id', order_id)
+    .neq('revolut_payment_state', 'COMPLETED');
 
   console.log('✅ Quote payment state updated to FAILED');
 }
