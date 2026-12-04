@@ -21,8 +21,79 @@ const inputStyle = {
   color: FG,
 }
 
-function formatPrice(n) {
-  return `${n.toLocaleString('hr-HR')} €`
+// UI labele po jeziku stranice (data.lang, default hr). Sadržaj dolazi iz
+// landingData.js; ovdje je samo krom oko njega.
+const LABELS = {
+  hr: {
+    bookCall: 'Rezerviraj besplatni poziv',
+    requestQuote: 'Zatraži ponudu',
+    logoWall: 'Vjeruje nam 50+ klijenata u Hrvatskoj',
+    localEyebrow: 'Lokalno',
+    pricingEyebrow: 'Cijene',
+    timeline: 'Izrada',
+    processEyebrow: 'Kako radimo',
+    processTitle: 'Od dogovora do isporuke.',
+    faqTitle: 'Česta pitanja',
+    inquiryEyebrow: 'Upit',
+    waEyebrow: 'Najbrži put do nas',
+    waCta: 'Piši nam na WhatsApp',
+    waMessage: (shop) => `Pozdrav! Zanima me ${shop ? 'izrada web shopa' : 'izrada web stranice'}.`,
+    callEyebrow: 'Draži ti je poziv?',
+    callCta: 'Rezerviraj termin',
+    replyNote: 'Odgovor unutar 24 sata. Obično brže.',
+    name: 'Ime',
+    namePlaceholder: 'Tvoje ime',
+    phone: 'Telefon',
+    phonePlaceholder: 'Broj mobitela (nije obavezno)',
+    emailPlaceholder: 'tvoj@email.com',
+    packageQuestion: 'Koji te paket zanima?',
+    optional: '(nije obavezno)',
+    moreLabel: 'Reci nam nešto više',
+    morePlaceholder: 'Čime se baviš, što trebaš, koji je rok...',
+    sending: 'Šaljem...',
+    submit: 'Pošalji upit',
+    success: 'Upit poslan. Javimo se unutar 24 sata.',
+    error: 'Nešto je puklo. Probaj ponovo ili piši direktno na hello@ninefold.eu',
+    phoneFallback: 'Nije naveden',
+    packageFallback: 'Nije odabran',
+    messageFallback: '(bez poruke)',
+    formatPrice: (n) => `${n.toLocaleString('hr-HR')} €`,
+  },
+  en: {
+    bookCall: 'Book a free call',
+    requestQuote: 'Request a quote',
+    logoWall: 'Trusted by 50+ businesses',
+    localEyebrow: 'Local',
+    pricingEyebrow: 'Pricing',
+    timeline: 'Timeline',
+    processEyebrow: 'How we work',
+    processTitle: 'From brief to launch.',
+    faqTitle: 'Common questions',
+    inquiryEyebrow: 'Inquiry',
+    waEyebrow: 'Fastest way to reach us',
+    waCta: 'Message us on WhatsApp',
+    waMessage: () => "Hi! I'm interested in a website project.",
+    callEyebrow: 'Prefer a call?',
+    callCta: 'Book a slot',
+    replyNote: 'We reply within 24 hours. Usually faster.',
+    name: 'Name',
+    namePlaceholder: 'Your name',
+    phone: 'Phone',
+    phonePlaceholder: 'Phone number (optional)',
+    emailPlaceholder: 'you@company.com',
+    packageQuestion: 'Which package are you interested in?',
+    optional: '(optional)',
+    moreLabel: 'Tell us more',
+    morePlaceholder: 'What you do, what you need, your timeline...',
+    sending: 'Sending...',
+    submit: 'Send inquiry',
+    success: 'Inquiry sent. We reply within 24 hours.',
+    error: 'Something broke. Try again or email us directly at hello@ninefold.eu',
+    phoneFallback: 'Not provided',
+    packageFallback: 'Not selected',
+    messageFallback: '(no message)',
+    formatPrice: (n) => `€${n.toLocaleString('en-GB')}`,
+  },
 }
 
 function scrollToForm() {
@@ -31,7 +102,7 @@ function scrollToForm() {
 
 export default function LandingMono({ slug }) {
   return (
-    <MonoPage>
+    <MonoPage lang={LANDINGS[slug]?.lang || 'hr'}>
       <LandingContent slug={slug} />
     </MonoPage>
   )
@@ -42,6 +113,8 @@ function LandingContent({ slug }) {
   const [selectedPackage, setSelectedPackage] = useState('')
   const data = LANDINGS[slug]
   if (!data) return null
+
+  const t = LABELS[data.lang || 'hr']
 
   const pickPackage = (name) => {
     setSelectedPackage(name)
@@ -79,14 +152,14 @@ function LandingContent({ slug }) {
               style={{ background: FG, color: BG }}
             >
               <MeetIcon size={16} />
-              Rezerviraj besplatni poziv
+              {t.bookCall}
             </button>
             <button
               onClick={scrollToForm}
               className="rounded-full px-6 py-3.5 text-sm transition-colors hover:text-white"
               style={{ border: `1px solid ${LINE}`, color: BODY }}
             >
-              Zatraži ponudu
+              {t.requestQuote}
             </button>
           </div>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
@@ -104,7 +177,7 @@ function LandingContent({ slug }) {
       <section className="mx-auto max-w-[1200px] px-5 pb-20 md:pb-28">
         <Reveal>
           <p className="text-center text-[11px] uppercase" style={{ fontFamily: MONO, letterSpacing: '0.14em', color: MUTED }}>
-            Vjeruje nam 50+ klijenata u Hrvatskoj
+            {t.logoWall}
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-x-10 gap-y-7">
             {CLIENT_LOGOS.slice(0, 10).map((c) => (
@@ -142,7 +215,7 @@ function LandingContent({ slug }) {
       {data.citySection && (
         <section className="mx-auto max-w-[860px] px-5 pb-20 md:pb-28">
           <Reveal>
-            <Eyebrow>Lokalno</Eyebrow>
+            <Eyebrow>{t.localEyebrow}</Eyebrow>
             <h2 className="mt-3 text-3xl font-medium md:text-4xl" style={{ letterSpacing: '-0.02em' }}>
               {data.citySection.title}
             </h2>
@@ -162,7 +235,7 @@ function LandingContent({ slug }) {
       {/* Paketi i cijene */}
       <section className="mx-auto max-w-[1200px] px-5 pb-20 md:pb-28">
         <Reveal>
-          <Eyebrow>Cijene</Eyebrow>
+          <Eyebrow>{t.pricingEyebrow}</Eyebrow>
           <h2 className="mt-3 text-3xl font-medium md:text-5xl" style={{ letterSpacing: '-0.02em' }}>
             {data.packagesTitle}
           </h2>
@@ -193,10 +266,10 @@ function LandingContent({ slug }) {
                   )}
                 </div>
                 <p className="mt-4 text-3xl font-medium" style={{ letterSpacing: '-0.02em' }}>
-                  {p.price != null ? formatPrice(p.price) : p.priceNote}
+                  {p.price != null ? t.formatPrice(p.price) : p.priceNote}
                 </p>
                 <p className="mt-1.5 text-[11px] uppercase" style={{ fontFamily: MONO, letterSpacing: '0.12em', color: MUTED }}>
-                  Izrada · {p.duration}
+                  {t.timeline} · {p.duration}
                 </p>
                 <p className="mt-4 text-sm leading-relaxed" style={{ color: MUTED }}>{p.tagline}</p>
                 <ul className="mt-5 flex flex-col gap-2.5 text-sm" style={{ color: BODY }}>
@@ -216,7 +289,7 @@ function LandingContent({ slug }) {
                       : { border: `1px solid ${LINE}`, color: BODY }
                   }
                 >
-                  Zatraži ponudu
+                  {t.requestQuote}
                 </button>
               </div>
             </Reveal>
@@ -232,9 +305,9 @@ function LandingContent({ slug }) {
       {/* Proces */}
       <section className="mx-auto max-w-[1200px] px-5 pb-20 md:pb-28">
         <Reveal>
-          <Eyebrow>Kako radimo</Eyebrow>
+          <Eyebrow>{t.processEyebrow}</Eyebrow>
           <h2 className="mt-3 mb-10 text-3xl font-medium md:text-4xl" style={{ letterSpacing: '-0.02em' }}>
-            Od dogovora do isporuke.
+            {t.processTitle}
           </h2>
         </Reveal>
         <div className="grid gap-4 md:grid-cols-4">
@@ -250,9 +323,9 @@ function LandingContent({ slug }) {
         </div>
       </section>
 
-      <MonoTestimonials />
+      {data.lang !== 'en' && <MonoTestimonials />}
 
-      <MonoFAQ items={data.faqs} />
+      <MonoFAQ items={data.faqs} title={t.faqTitle} />
 
       {/* Gradovi (interno povezivanje lokalnih varijanti) */}
       {data.cityLinks && (
@@ -284,7 +357,7 @@ function LandingContent({ slug }) {
         <div className="grid gap-10 md:grid-cols-[1fr_1.25fr] md:gap-16">
           <div>
             <Reveal>
-              <Eyebrow>Upit</Eyebrow>
+              <Eyebrow>{t.inquiryEyebrow}</Eyebrow>
               <h2 className="mt-3 text-3xl font-medium md:text-5xl" style={{ letterSpacing: '-0.02em' }}>
                 {data.formTitle}
               </h2>
@@ -295,7 +368,7 @@ function LandingContent({ slug }) {
             <Reveal delay={0.1}>
               <div className="mt-8 flex flex-col gap-4">
                 <a
-                  href={waLink(`Pozdrav! Zanima me ${data.slug.startsWith('izrada-web-shopa') ? 'izrada web shopa' : 'izrada web stranice'}.`)}
+                  href={waLink(t.waMessage(data.slug.startsWith('izrada-web-shopa')))}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackEvent('whatsapp_click', { location: data.slug })}
@@ -303,11 +376,11 @@ function LandingContent({ slug }) {
                   style={{ background: PANEL, border: `1px solid ${LINE}` }}
                 >
                   <p className="text-[11px] uppercase" style={{ fontFamily: MONO, letterSpacing: '0.14em', color: MUTED }}>
-                    Najbrži put do nas
+                    {t.waEyebrow}
                   </p>
                   <p className="mt-2 flex items-center gap-2.5 text-lg font-medium">
                     <WhatsAppIcon size={18} />
-                    Piši nam na WhatsApp
+                    {t.waCta}
                   </p>
                 </a>
                 <button
@@ -316,29 +389,31 @@ function LandingContent({ slug }) {
                   style={{ background: PANEL, border: `1px solid ${LINE}` }}
                 >
                   <p className="text-[11px] uppercase" style={{ fontFamily: MONO, letterSpacing: '0.14em', color: MUTED }}>
-                    Draži ti je poziv?
+                    {t.callEyebrow}
                   </p>
                   <p className="mt-2 flex items-center gap-2.5 text-lg font-medium">
                     <MeetIcon size={18} />
-                    Rezerviraj termin
+                    {t.callCta}
                   </p>
                 </button>
-                <Link
-                  href="/besplatna-analiza"
-                  className="nf-card block w-full rounded-2xl p-6 text-left"
-                  style={{ background: PANEL, border: `1px solid ${LINE}` }}
-                >
-                  <p className="text-[11px] uppercase" style={{ fontFamily: MONO, letterSpacing: '0.14em', color: MUTED }}>
-                    Nisi još spreman za ponudu?
-                  </p>
-                  <p className="mt-2 text-lg font-medium">
-                    Zatraži besplatnu analizu svog weba →
-                  </p>
-                </Link>
+                {data.lang !== 'en' && (
+                  <Link
+                    href="/besplatna-analiza"
+                    className="nf-card block w-full rounded-2xl p-6 text-left"
+                    style={{ background: PANEL, border: `1px solid ${LINE}` }}
+                  >
+                    <p className="text-[11px] uppercase" style={{ fontFamily: MONO, letterSpacing: '0.14em', color: MUTED }}>
+                      Nisi još spreman za ponudu?
+                    </p>
+                    <p className="mt-2 text-lg font-medium">
+                      Zatraži besplatnu analizu svog weba →
+                    </p>
+                  </Link>
+                )}
                 <div className="flex items-center gap-3 rounded-2xl p-5" style={{ background: PANEL, border: `1px solid ${LINE}` }}>
                   <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: SIGNAL }} />
                   <p className="text-sm" style={{ color: MUTED }}>
-                    Odgovor unutar 24 sata. Obično brže.
+                    {t.replyNote}
                   </p>
                 </div>
               </div>
@@ -348,6 +423,7 @@ function LandingContent({ slug }) {
           <Reveal delay={0.15}>
             <LandingForm
               data={data}
+              t={t}
               selectedPackage={selectedPackage}
               onSelectPackage={setSelectedPackage}
             />
@@ -355,12 +431,12 @@ function LandingContent({ slug }) {
         </div>
       </section>
 
-      <MonoCTA />
+      {data.lang !== 'en' && <MonoCTA />}
     </>
   )
 }
 
-function LandingForm({ data, selectedPackage, onSelectPackage }) {
+function LandingForm({ data, t, selectedPackage, onSelectPackage }) {
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
   const [status, setStatus] = useState(null) // null | 'sending' | 'success' | 'error'
 
@@ -378,9 +454,9 @@ function LandingForm({ data, selectedPackage, onSelectPackage }) {
           access_key: '55bd9170-5a04-47a7-a2a4-f6eeb07fb66d',
           name: form.name,
           email: form.email,
-          phone: form.phone || 'Nije naveden',
-          package: selectedPackage || 'Nije odabran',
-          message: form.message || '(bez poruke)',
+          phone: form.phone || t.phoneFallback,
+          package: selectedPackage || t.packageFallback,
+          message: form.message || t.messageFallback,
           landing: data.slug,
           subject: selectedPackage
             ? `${data.formSubject} · ${selectedPackage} · ${form.name}`
@@ -410,25 +486,25 @@ function LandingForm({ data, selectedPackage, onSelectPackage }) {
       <div className="grid gap-5 md:grid-cols-2">
         <label className="block">
           <span className="mb-2 block text-sm" style={{ color: BODY }}>
-            Ime <span style={{ color: MUTED }}>*</span>
+            {t.name} <span style={{ color: MUTED }}>*</span>
           </span>
           <input
             type="text"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="Tvoje ime"
+            placeholder={t.namePlaceholder}
             className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-colors focus:border-white/25"
             style={inputStyle}
             required
           />
         </label>
         <label className="block">
-          <span className="mb-2 block text-sm" style={{ color: BODY }}>Telefon</span>
+          <span className="mb-2 block text-sm" style={{ color: BODY }}>{t.phone}</span>
           <input
             type="tel"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            placeholder="Broj mobitela (nije obavezno)"
+            placeholder={t.phonePlaceholder}
             className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-colors focus:border-white/25"
             style={inputStyle}
           />
@@ -444,7 +520,7 @@ function LandingForm({ data, selectedPackage, onSelectPackage }) {
             type="email"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
-            placeholder="tvoj@email.com"
+            placeholder={t.emailPlaceholder}
             className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-colors focus:border-white/25"
             style={inputStyle}
             required
@@ -454,7 +530,7 @@ function LandingForm({ data, selectedPackage, onSelectPackage }) {
 
       <div className="mt-7">
         <p className="mb-3 text-sm" style={{ color: BODY }}>
-          Koji te paket zanima? <span style={{ color: MUTED }}>(nije obavezno)</span>
+          {t.packageQuestion} <span style={{ color: MUTED }}>{t.optional}</span>
         </p>
         <div className="flex flex-wrap gap-2">
           {data.packages.map((p) => {
@@ -484,11 +560,11 @@ function LandingForm({ data, selectedPackage, onSelectPackage }) {
 
       <div className="mt-5">
         <label className="block">
-          <span className="mb-2 block text-sm" style={{ color: BODY }}>Reci nam nešto više</span>
+          <span className="mb-2 block text-sm" style={{ color: BODY }}>{t.moreLabel}</span>
           <textarea
             value={form.message}
             onChange={(e) => setForm({ ...form, message: e.target.value })}
-            placeholder="Čime se baviš, što trebaš, koji je rok..."
+            placeholder={t.morePlaceholder}
             rows={4}
             className="w-full resize-none rounded-xl px-4 py-3 text-sm outline-none transition-colors focus:border-white/25"
             style={inputStyle}
@@ -507,18 +583,18 @@ function LandingForm({ data, selectedPackage, onSelectPackage }) {
             cursor: canSubmit ? 'pointer' : 'not-allowed',
           }}
         >
-          {status === 'sending' ? 'Šaljem...' : 'Pošalji upit'}
+          {status === 'sending' ? t.sending : t.submit}
         </button>
 
         {status === 'success' && (
           <p className="flex items-center gap-2 text-sm" style={{ color: BODY }}>
             <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: SIGNAL }} />
-            Upit poslan. Javimo se unutar 24 sata.
+            {t.success}
           </p>
         )}
         {status === 'error' && (
           <p className="text-sm" style={{ color: '#F87171' }}>
-            Nešto je puklo. Probaj ponovo ili piši direktno na hello@ninefold.eu
+            {t.error}
           </p>
         )}
       </div>

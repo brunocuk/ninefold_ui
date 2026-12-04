@@ -11,7 +11,16 @@ const PRICES = {
   shopCustomFrom: 3990,
 }
 
+// Međunarodni cjenik (EN stranica /web-development): namjerno viši od domaćeg,
+// postavljen prema ponudama za strane klijente (Vision KME i sl.).
+const PRICES_EN = {
+  essential: 2750,
+  business: 4600,
+  premiumFrom: 6700,
+}
+
 const eur = (n) => `${n.toLocaleString('hr-HR')} €`
+const eurEn = (n) => `€${n.toLocaleString('en-GB')}`
 
 export const LANDINGS = {
   'izrada-web-stranica': {
@@ -171,6 +180,96 @@ export const LANDINGS = {
     formTitle: 'Zatraži ponudu',
     formSub: 'Reci nam što prodaješ i javimo se unutar 24 sata s konkretnim prijedlogom.',
     formSubject: 'Upit s landing stranice · Izrada web shopa',
+  },
+
+  // Engleska verzija za međunarodne klijente, s međunarodnim cjenikom (PRICES_EN).
+  'web-development': {
+    slug: 'web-development',
+    lang: 'en',
+    chip: 'Web design & development',
+    metaTitle: `Website design & development from ${eurEn(PRICES_EN.essential)} | Ninefold`,
+    metaDescription: `Custom website design and development. No templates, sub-second load times and SEO from day one. Packages from ${eurEn(PRICES_EN.essential)}, pricing known upfront.`,
+    h1: 'Websites that win clients.',
+    sub: 'Custom design, sub-second load times and SEO from day one. You know the price upfront, and your site ships in weeks, not months.',
+    heroPills: [`Packages from ${eurEn(PRICES_EN.essential)}`, 'Delivery from 3 weeks', 'Reply within 24 hours'],
+    benefits: [
+      { title: 'Custom design', note: 'No templates or themes. A design that looks like your brand, not like another WordPress site.' },
+      { title: 'Measurable speed', note: 'Pages load in under a second. Google rewards it, your visitors even more.' },
+      { title: 'SEO from day one', note: 'Structure, content and technical setup built so search engines find you without paid ads.' },
+      { title: 'Pricing known upfront', note: 'Fixed-price packages with a clear scope. No hidden line items, no surprises later.' },
+    ],
+    packagesTitle: 'How much does a website cost?',
+    packagesSub: 'Three packages, fixed prices. You get an exact quote after the first call, with no hidden items.',
+    packages: [
+      {
+        name: 'Essential',
+        price: PRICES_EN.essential,
+        duration: '3-4 weeks',
+        tagline: 'For businesses that need a professional web presence, fast and without complications.',
+        features: [
+          'Up to 5 pages (Home, About, Services, Contact...)',
+          'Custom design, no templates',
+          'Responsive design (mobile, tablet, desktop)',
+          'Contact form',
+          'On-page SEO setup',
+          'SSL certificate',
+          'Hosting and domain setup',
+        ],
+      },
+      {
+        name: 'Business',
+        price: PRICES_EN.business,
+        duration: '4-6 weeks',
+        tagline: 'For companies that want a website that actively brings in clients.',
+        features: [
+          'Up to 10 pages',
+          'Tailored design with animations',
+          'Copywriting included',
+          'Blog / News section',
+          'Contact form + newsletter signup',
+          'Advanced SEO setup',
+          'Google Analytics setup',
+          'Social media integration',
+        ],
+        highlight: true,
+        badge: 'Most popular',
+      },
+      {
+        name: 'Premium',
+        price: null,
+        priceNote: `from ${eurEn(PRICES_EN.premiumFrom)}`,
+        duration: '6-10 weeks',
+        tagline: 'A complete digital platform for organisations that take their presence seriously.',
+        features: [
+          '20+ pages',
+          'Premium design and animations',
+          'CMS: edit content yourself',
+          'Copywriting included',
+          'Advanced SEO + Google Search Console',
+          'Integrations (booking, newsletter, CRM)',
+          'Multilingual-ready structure',
+          'Priority support for 30 days after launch',
+        ],
+      },
+    ],
+    packagesNote: 'Planning a family of connected websites for one organisation? We build a shared design system first and roll it out across all of them, which keeps the brands consistent and lowers the per-site cost. Ask for a bundle quote.',
+    steps: [
+      { step: '01', title: 'Discovery', note: 'We go through what you need, what it costs and when it will be done.' },
+      { step: '02', title: 'Design', note: 'Wireframes first, then design. Nothing goes into development until you approve it.' },
+      { step: '03', title: 'Development', note: 'We build and test on real devices.' },
+      { step: '04', title: 'Launch', note: 'Domain, hosting, analytics. And maintenance if you want it.' },
+    ],
+    faqs: [
+      { q: 'How much does a website cost?', a: `Packages start at ${eurEn(PRICES_EN.essential)} for a site of up to 5 pages. The Business package with tailored design and copywriting is ${eurEn(PRICES_EN.business)}, and Premium builds with a CMS and custom integrations start at ${eurEn(PRICES_EN.premiumFrom)}. You get an exact quote after the first call, with no hidden items.` },
+      { q: 'How long does it take?', a: 'Essential 3-4 weeks, Business 4-6, Premium 6-10. The biggest factor is how quickly materials and feedback arrive from your side.' },
+      { q: 'Can you build multiple connected websites for one organisation?', a: 'Yes, and it is one of our favourite setups. We design one shared visual system and roll it out across all the sites, so the brands stay consistent and each additional site costs significantly less than the first. Ask for a bundle quote.' },
+      { q: 'We are not based in Europe. How does the collaboration work?', a: 'Fully remote and in English. Calls over Google Meet, design shared for review at every stage, and progress updates you can read in two minutes. We have delivered projects without a single in-person meeting.' },
+      { q: 'Will I be able to edit the content myself?', a: 'Premium packages include a CMS, so you edit content whenever you want. On other packages we handle changes for you, and a CMS can always be added as an extra.' },
+      { q: 'What about maintenance after launch?', a: 'We offer monthly maintenance packages: updates, security patches, small content changes and support. Pricing depends on scope and comes with the quote.' },
+    ],
+    formTitle: 'Request a quote',
+    formSub: 'Tell us what you need and we reply within 24 hours with a concrete proposal.',
+    formSubject: 'Inquiry from pricing page · Web development',
   },
 }
 

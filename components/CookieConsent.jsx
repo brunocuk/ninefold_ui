@@ -125,6 +125,42 @@ function Toggle({ on, disabled, onChange, label }) {
   )
 }
 
+// Prijevodi banera: engleske stranice (EN_PREFIXES) dobiju engleski tekst.
+const EN_PREFIXES = ['/web-development']
+
+const CONSENT_I18N = {
+  hr: {
+    eyebrow: 'Kolačići',
+    body: 'Nužni kolačići drže stranicu na životu. Uz tvoje dopuštenje koristimo i analitiku posjeta te mjerenje oglasa. Biraš sam.',
+    policy: 'Politika kolačića',
+    rows: [
+      { label: 'Nužni', desc: 'Sesija, sigurnost i pamćenje ovog odabira.', locked: true },
+      { label: 'Analitika', desc: 'Google Analytics. Anonimna statistika posjeta.', key: 'analytics' },
+      { label: 'Oglašavanje', desc: 'Google Ads. Mjerenje konverzija i remarketing.', key: 'ads' },
+    ],
+    lockedLabel: 'Nužni kolačići, uvijek aktivni',
+    save: 'Spremi odabir',
+    acceptAll: 'Prihvati sve',
+    essentialOnly: 'Samo nužni',
+    customise: 'Prilagodi',
+  },
+  en: {
+    eyebrow: 'Cookies',
+    body: 'Essential cookies keep the site running. With your permission we also use visit analytics and ad measurement. Your choice.',
+    policy: 'Cookie policy',
+    rows: [
+      { label: 'Essential', desc: 'Session, security and remembering this choice.', locked: true },
+      { label: 'Analytics', desc: 'Google Analytics. Anonymous visit statistics.', key: 'analytics' },
+      { label: 'Advertising', desc: 'Google Ads. Conversion measurement and remarketing.', key: 'ads' },
+    ],
+    lockedLabel: 'Essential cookies, always active',
+    save: 'Save choices',
+    acceptAll: 'Accept all',
+    essentialOnly: 'Essential only',
+    customise: 'Customise',
+  },
+}
+
 export default function CookieConsent() {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
@@ -134,6 +170,7 @@ export default function CookieConsent() {
   const [ads, setAds] = useState(true)
 
   const hidden = HIDDEN_PREFIXES.some((p) => pathname?.startsWith(p))
+  const ct = EN_PREFIXES.some((p) => pathname?.startsWith(p)) ? CONSENT_I18N.en : CONSENT_I18N.hr
 
   // Consent Mode v2 defaults, queued before gtag.js loads
   useEffect(() => {
@@ -203,36 +240,35 @@ export default function CookieConsent() {
       >
         <p className="flex items-center gap-2 text-[11px] uppercase" style={{ fontFamily: MONO, letterSpacing: '0.14em', color: MUTED }}>
           <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: SIGNAL }} />
-          Kolačići
+          {ct.eyebrow}
         </p>
 
         <p className="mt-3 text-sm leading-relaxed" style={{ color: BODY }}>
-          Nužni kolačići drže stranicu na životu. Uz tvoje dopuštenje koristimo i analitiku posjeta te mjerenje
-          oglasa. Biraš sam.{' '}
+          {ct.body}{' '}
           <Link href="/cookie-policy" className="underline underline-offset-2 transition-colors hover:text-white" style={{ color: MUTED }}>
-            Politika kolačića
+            {ct.policy}
           </Link>
         </p>
 
         {expanded && (
           <div className="mt-4 flex flex-col" style={{ borderTop: `1px solid ${LINE}` }}>
-            {[
-              { label: 'Nužni', desc: 'Sesija, sigurnost i pamćenje ovog odabira.', locked: true },
-              { label: 'Analitika', desc: 'Google Analytics. Anonimna statistika posjeta.', on: analytics, set: setAnalytics },
-              { label: 'Oglašavanje', desc: 'Google Ads. Mjerenje konverzija i remarketing.', on: ads, set: setAds },
-            ].map((row) => (
-              <div key={row.label} className="flex items-center justify-between gap-4 py-3" style={{ borderBottom: `1px solid ${LINE}` }}>
-                <div>
-                  <p className="text-sm font-medium" style={{ color: FG }}>{row.label}</p>
-                  <p className="mt-0.5 text-xs" style={{ color: MUTED }}>{row.desc}</p>
+            {ct.rows.map((row) => {
+              const on = row.key === 'analytics' ? analytics : ads
+              const set = row.key === 'analytics' ? setAnalytics : setAds
+              return (
+                <div key={row.label} className="flex items-center justify-between gap-4 py-3" style={{ borderBottom: `1px solid ${LINE}` }}>
+                  <div>
+                    <p className="text-sm font-medium" style={{ color: FG }}>{row.label}</p>
+                    <p className="mt-0.5 text-xs" style={{ color: MUTED }}>{row.desc}</p>
+                  </div>
+                  {row.locked ? (
+                    <Toggle on disabled label={ct.lockedLabel} />
+                  ) : (
+                    <Toggle on={on} onChange={() => set(!on)} label={row.label} />
+                  )}
                 </div>
-                {row.locked ? (
-                  <Toggle on disabled label="Nužni kolačići, uvijek aktivni" />
-                ) : (
-                  <Toggle on={row.on} onChange={() => row.set(!row.on)} label={row.label} />
-                )}
-              </div>
-            ))}
+              )
+            })}
           </div>
         )}
 
@@ -243,7 +279,7 @@ export default function CookieConsent() {
               className="rounded-full px-4 py-2 text-sm font-medium transition-transform hover:scale-[1.03]"
               style={{ background: FG, color: BG }}
             >
-              Spremi odabir
+              {ct.save}
             </button>
           ) : (
             <button
@@ -251,7 +287,7 @@ export default function CookieConsent() {
               className="rounded-full px-4 py-2 text-sm font-medium transition-transform hover:scale-[1.03]"
               style={{ background: FG, color: BG }}
             >
-              Prihvati sve
+              {ct.acceptAll}
             </button>
           )}
           <button
@@ -259,7 +295,7 @@ export default function CookieConsent() {
             className="rounded-full px-4 py-2 text-sm transition-colors hover:text-white"
             style={{ border: '1px solid rgba(255,255,255,0.14)', color: BODY }}
           >
-            Samo nužni
+            {ct.essentialOnly}
           </button>
           {!expanded && (
             <button
@@ -267,7 +303,7 @@ export default function CookieConsent() {
               className="px-2 py-2 text-sm underline underline-offset-2 transition-colors hover:text-white"
               style={{ color: MUTED }}
             >
-              Prilagodi
+              {ct.customise}
             </button>
           )}
         </div>

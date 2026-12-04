@@ -206,7 +206,56 @@ const NAV_LINKS = [
   ['Portal', '/portal/login'],
 ]
 
-export function MonoPage({ children }) {
+// Prijevodi kroma (nav + footer) za engleske stranice; sadržaj stranica ostaje
+// u svojim data fileovima. MonoPage prima lang ('hr' default).
+const KIT_I18N = {
+  hr: {
+    navLinks: NAV_LINKS,
+    home: 'Naslovnica',
+    cta: 'Čujemo se',
+    menu: 'Izbornik',
+    availability: 'Zagreb · dostupni za nove projekte',
+    footerTagline: 'Web, video i branding iz Zagreba.',
+    footerAvailability: 'Zagreb, Hrvatska. Trenutno dostupni za nove projekte.',
+    footerColumns: [
+      ['Stranice', [['Naslovnica', '/'], ['Radovi', '/work'], ['Blog', '/blog'], ['O nama', '/about'], ['Kontakt', '/contact'], ['Besplatna analiza weba', '/besplatna-analiza'], ['Klijentski portal', '/portal/login']]],
+      ['Projekti', [['Studio One by Nina', '/work/studio-one-by-nina'], ['Adriatic Padel Klub', '/work/adriatic-padel-klub'], ['MaterMag', '/work/matermag-digital-magazine'], ['Svi projekti →', '/work']]],
+      ['Usluge', [['Web i aplikacije', '/usluge/web-digitalno'], ['Video i animacija', '/usluge/video-animacija'], ['Fotografija', '/usluge/fotografija'], ['Strategija i branding', '/usluge/strategija-branding'], ['Društvene mreže', '/usluge/sadrzaj-drustvene-mreze'], ['Studio', '/usluge/studio']]],
+    ],
+    rights: 'Sva prava pridržana.',
+    legalLinks: [['Privatnost', '/privacy'], ['Uvjeti', '/terms'], ['Kolačići', '/cookie-policy']],
+    cookieSettings: 'Postavke kolačića',
+    backToTop: 'Natrag na vrh ↑',
+  },
+  en: {
+    navLinks: [
+      ['Work', '/work'],
+      ['Services', '/usluge'],
+      ['About', '/about'],
+      ['Blog', '/blog'],
+      ['Contact', '/contact'],
+      ['Portal', '/portal/login'],
+    ],
+    home: 'Home',
+    cta: "Let's talk",
+    menu: 'Menu',
+    availability: 'Zagreb · available for new projects',
+    footerTagline: 'Web, video and branding from Zagreb, Croatia.',
+    footerAvailability: 'Zagreb, Croatia. Currently available for new projects.',
+    footerColumns: [
+      ['Pages', [['Home', '/'], ['Work', '/work'], ['Blog', '/blog'], ['About', '/about'], ['Contact', '/contact'], ['Client portal', '/portal/login']]],
+      ['Projects', [['Studio One by Nina', '/work/studio-one-by-nina'], ['Adriatic Padel Klub', '/work/adriatic-padel-klub'], ['MaterMag', '/work/matermag-digital-magazine'], ['All projects →', '/work']]],
+      ['Services', [['Web & apps', '/usluge/web-digitalno'], ['Video & animation', '/usluge/video-animacija'], ['Photography', '/usluge/fotografija'], ['Strategy & branding', '/usluge/strategija-branding'], ['Social media', '/usluge/sadrzaj-drustvene-mreze'], ['Studio', '/usluge/studio']]],
+    ],
+    rights: 'All rights reserved.',
+    legalLinks: [['Privacy', '/privacy'], ['Terms', '/terms'], ['Cookies', '/cookie-policy']],
+    cookieSettings: 'Cookie settings',
+    backToTop: 'Back to top ↑',
+  },
+}
+
+export function MonoPage({ children, lang = 'hr' }) {
+  const kt = KIT_I18N[lang] || KIT_I18N.hr
   const containerRef = useRef(null)
   const contentRef = useRef(null)
   const [scrolled, setScrolled] = useState(false)
@@ -315,7 +364,7 @@ export function MonoPage({ children }) {
                 backdropFilter: scrolled ? 'none' : 'blur(14px)',
               }}
             >
-              {NAV_LINKS.map(([label, href]) => (
+              {kt.navLinks.map(([label, href]) => (
                 <Link
                   key={label}
                   href={href}
@@ -334,7 +383,7 @@ export function MonoPage({ children }) {
                 style={{ background: FG, color: BG }}
               >
                 <MeetIcon size={15} />
-                Čujemo se
+                {kt.cta}
               </button>
               <button
                 onClick={openMenu}
@@ -393,9 +442,9 @@ export function MonoPage({ children }) {
                   transition: menuVisible ? 'opacity .5s ease .1s' : 'opacity .2s ease',
                 }}
               >
-                Izbornik
+                {kt.menu}
               </p>
-              {[['Naslovnica', '/'], ...NAV_LINKS].map(([label, href], i) => (
+              {[[kt.home, '/'], ...kt.navLinks].map(([label, href], i) => (
                 <Link
                   key={label}
                   href={href}
@@ -432,11 +481,11 @@ export function MonoPage({ children }) {
                 style={{ background: FG, color: BG }}
               >
                 <MeetIcon size={16} />
-                Čujemo se
+                {kt.cta}
               </button>
               <p className="flex items-center justify-center gap-2 text-xs" style={{ color: MUTED }}>
                 <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: SIGNAL }} />
-                Zagreb · dostupni za nove projekte
+                {kt.availability}
               </p>
             </div>
           </div>
@@ -501,7 +550,7 @@ export function MonoPage({ children }) {
               <div className="rounded-2xl p-6" style={{ background: PANEL, border: `1px solid ${LINE}` }}>
                 <img src="/ninefold-logo.svg" alt="Ninefold" width="120" height="18" style={{ height: 16, width: 'auto' }} />
                 <p className="mt-4 text-sm" style={{ color: MUTED }}>
-                  Web, video i branding iz Zagreba.
+                  {kt.footerTagline}
                 </p>
                 <a href="mailto:hello@ninefold.eu" className="mt-2 block text-sm transition-colors hover:text-white" style={{ color: BODY }}>
                   hello@ninefold.eu
@@ -538,16 +587,12 @@ export function MonoPage({ children }) {
               <div className="flex items-center gap-3 rounded-2xl p-5" style={{ background: PANEL, border: `1px solid ${LINE}` }}>
                 <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: SIGNAL }} />
                 <p className="text-xs leading-relaxed" style={{ color: MUTED }}>
-                  Zagreb, Hrvatska. Trenutno dostupni za nove projekte.
+                  {kt.footerAvailability}
                 </p>
               </div>
             </div>
 
-            {[
-              ['Stranice', [['Naslovnica', '/'], ['Radovi', '/work'], ['Blog', '/blog'], ['O nama', '/about'], ['Kontakt', '/contact'], ['Besplatna analiza weba', '/besplatna-analiza'], ['Klijentski portal', '/portal/login']]],
-              ['Projekti', [['Studio One by Nina', '/work/studio-one-by-nina'], ['Adriatic Padel Klub', '/work/adriatic-padel-klub'], ['MaterMag', '/work/matermag-digital-magazine'], ['Svi projekti →', '/work']]],
-              ['Usluge', [['Web i aplikacije', '/usluge/web-digitalno'], ['Video i animacija', '/usluge/video-animacija'], ['Fotografija', '/usluge/fotografija'], ['Strategija i branding', '/usluge/strategija-branding'], ['Društvene mreže', '/usluge/sadrzaj-drustvene-mreze'], ['Studio', '/usluge/studio']]],
-            ].map(([heading, links]) => (
+            {kt.footerColumns.map(([heading, links]) => (
               <div key={heading}>
                 <p className="text-sm font-medium" style={{ color: FG }}>{heading}</p>
                 <ul className="mt-4 flex flex-col gap-2.5">
@@ -567,13 +612,9 @@ export function MonoPage({ children }) {
             className="mx-auto mt-14 flex max-w-[1200px] flex-col items-start justify-between gap-4 pt-6 md:flex-row md:items-center"
             style={{ borderTop: `1px solid ${LINE}` }}
           >
-            <p className="text-sm" style={{ color: MUTED }}>© 2026 Ninefold. Sva prava pridržana.</p>
+            <p className="text-sm" style={{ color: MUTED }}>© 2026 Ninefold. {kt.rights}</p>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              {[
-                ['Privatnost', '/privacy'],
-                ['Uvjeti', '/terms'],
-                ['Kolačići', '/cookie-policy'],
-              ].map(([label, href]) => (
+              {kt.legalLinks.map(([label, href]) => (
                 <Link key={label} href={href} className="text-sm transition-colors hover:text-white" style={{ color: MUTED }}>
                   {label}
                 </Link>
@@ -583,14 +624,14 @@ export function MonoPage({ children }) {
                 className="text-sm transition-colors hover:text-white"
                 style={{ color: MUTED }}
               >
-                Postavke kolačića
+                {kt.cookieSettings}
               </button>
               <button
                 onClick={() => containerRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
                 className="text-sm transition-colors hover:text-white"
                 style={{ color: MUTED }}
               >
-                Natrag na vrh ↑
+                {kt.backToTop}
               </button>
             </div>
           </div>
